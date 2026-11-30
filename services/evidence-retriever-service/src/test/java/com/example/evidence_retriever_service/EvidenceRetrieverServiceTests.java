@@ -1,3 +1,1 @@
-public class EvidenceRetrieverServiceTests {
-
-} 
+public class EvidenceRetrieverServiceTests {}

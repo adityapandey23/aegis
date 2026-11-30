@@ -1,6 +1,7 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Project Run" type="CompoundRunConfigurationType">
-    <toRun name="Aegis - Alert Service" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Aegis - Alert Service (Ingestor)" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Aegis - Alert Service (Processor)" type="SpringBootApplicationConfigurationType" />
     <toRun name="Aegis - Analysis Service" type="SpringBootApplicationConfigurationType" />
     <toRun name="Aegis - Correlation Service " type="SpringBootApplicationConfigurationType" />
     <toRun name="Aegis - Evidence Retriever Service" type="SpringBootApplicationConfigurationType" />

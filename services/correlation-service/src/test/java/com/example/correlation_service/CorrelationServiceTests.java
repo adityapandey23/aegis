@@ -1,3 +1,1 @@
-public class CorrelationServiceTests {
-
-} 
+public class CorrelationServiceTests {}

@@ -1,3 +1,1 @@
-public class IncidentServiceTests {
-
-} 
+public class IncidentServiceTests {}
