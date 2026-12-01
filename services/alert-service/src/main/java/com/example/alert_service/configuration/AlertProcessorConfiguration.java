@@ -1,6 +1,7 @@
 package com.example.alert_service.configuration;
 
 import com.example.alert_service.adapter.in.messaging.mapper.*;
+import com.example.alert_service.adapter.in.metrics.OutboxBacklogMetrics;
 import com.example.alert_service.adapter.out.messaging.KafkaPublishOutboxAlert;
 import com.example.alert_service.adapter.out.persistance.JdbcAlertRepository;
 import com.example.alert_service.adapter.out.persistance.JdbcOutboxEventRepository;
@@ -11,6 +12,7 @@ import com.example.alert_service.application.port.out.OutboxEventRepository;
 import com.example.alert_service.application.port.out.PublishOutboxAlert;
 import com.example.alert_service.application.service.ProcessAlertService;
 import com.example.alert_service.application.service.TransformAlertService;
+import com.example.common_observability.TracePropagation;
 import com.example.kafka_starter.KafkaMessagePublisher;
 import java.time.Clock;
 import java.time.Duration;
@@ -64,8 +66,9 @@ public class AlertProcessorConfiguration {
     }
 
     @Bean
-    OutboxEventRepository alertEventOutbox(ObjectMapper objectMapper, JdbcTemplate jdbcTemplate) {
-        return new JdbcOutboxEventRepository(objectMapper, jdbcTemplate);
+    OutboxEventRepository alertEventOutbox(
+            ObjectMapper objectMapper, JdbcTemplate jdbcTemplate, TracePropagation tracePropagation) {
+        return new JdbcOutboxEventRepository(objectMapper, jdbcTemplate, tracePropagation);
     }
 
     // ----------------Services----------------
@@ -88,9 +91,23 @@ public class AlertProcessorConfiguration {
             KafkaMessagePublisher kafkaMessagePublisher,
             @Value("${alerts.kafka.normalized-topic}") String topic,
             @Value("${alerts.outbox.batch-size:100}") int batchSize,
-            @Value("${alerts.outbox.retention:P7D}") Duration retention) {
+            @Value("${alerts.outbox.retention:P7D}") Duration retention,
+            TracePropagation tracePropagation) {
         return new KafkaPublishOutboxAlert(
-                outboxEventRepository, kafkaMessagePublisher, topic, batchSize, retention, Clock.systemUTC());
+                outboxEventRepository,
+                kafkaMessagePublisher,
+                topic,
+                batchSize,
+                retention,
+                Clock.systemUTC(),
+                tracePropagation);
+    }
+
+    // ----------------Metrics----------------
+    @Bean
+    OutboxBacklogMetrics outboxBacklogMetrics(OutboxEventRepository outboxEventRepository) {
+        return new OutboxBacklogMetrics(
+                outboxEventRepository, "alert_outbox", Duration.ofSeconds(5), Clock.systemUTC());
     }
 
     // ----------------Kafka error handling----------------

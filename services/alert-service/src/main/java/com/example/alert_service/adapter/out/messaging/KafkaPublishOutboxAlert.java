@@ -3,6 +3,7 @@ package com.example.alert_service.adapter.out.messaging;
 import com.example.alert_service.application.port.out.OutboxEventRepository;
 import com.example.alert_service.application.port.out.PublishOutboxAlert;
 import com.example.alert_service.domain.model.OutboxEvent;
+import com.example.common_observability.TracePropagation;
 import com.example.kafka_starter.KafkaMessagePublishException;
 import com.example.kafka_starter.KafkaMessagePublisher;
 import java.time.Clock;
@@ -18,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
  * several processor instances can run this concurrently without sending the same row twice
  * in the normal case. Delivery is still at-least-once (a crash between send and commit
  * re-sends), so consumers must deduplicate on {@code eventId}.
+ *
+ * <p>Each send runs in a span continued from the trace that wrote the row, so the published record
+ * carries that trace's {@code traceparent} and downstream consumers join the original trace.
  */
 public class KafkaPublishOutboxAlert implements PublishOutboxAlert {
     private static final Logger log = LoggerFactory.getLogger(KafkaPublishOutboxAlert.class);
@@ -28,6 +32,7 @@ public class KafkaPublishOutboxAlert implements PublishOutboxAlert {
     private final int batchSize;
     private final Duration retention;
     private final Clock clock;
+    private final TracePropagation tracePropagation;
 
     public KafkaPublishOutboxAlert(
             OutboxEventRepository outboxEventRepository,
@@ -35,13 +40,15 @@ public class KafkaPublishOutboxAlert implements PublishOutboxAlert {
             String topic,
             int batchSize,
             Duration retention,
-            Clock clock) {
+            Clock clock,
+            TracePropagation tracePropagation) {
         this.outboxEventRepository = outboxEventRepository;
         this.kafkaMessagePublisher = kafkaMessagePublisher;
         this.topic = topic;
         this.batchSize = batchSize;
         this.retention = retention;
         this.clock = clock;
+        this.tracePropagation = tracePropagation;
     }
 
     @Override
@@ -51,7 +58,10 @@ public class KafkaPublishOutboxAlert implements PublishOutboxAlert {
         List<OutboxEvent> pendingEvents = outboxEventRepository.lockUnpublished(batchSize);
         for (OutboxEvent event : pendingEvents) {
             try {
-                kafkaMessagePublisher.publish(topic, event.messageKey(), event.payload());
+                tracePropagation.continueTrace(
+                        event.traceHeaders(),
+                        "outbox relay " + event.eventType(),
+                        () -> kafkaMessagePublisher.publish(topic, event.messageKey(), event.payload()));
             } catch (KafkaMessagePublishException exception) {
                 // Keep what was already sent marked; the rest stays pending for the next poll.
                 // Stopping here also preserves per-key order.

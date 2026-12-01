@@ -6,6 +6,7 @@ import com.example.alert_service.application.port.out.AlertRepository;
 import com.example.alert_service.application.port.out.OutboxEventRepository;
 import com.example.alert_service.domain.model.Alert;
 import com.example.alert_service.domain.model.AlertStatus;
+import com.example.alert_service.domain.model.OutboxBacklog;
 import com.example.alert_service.domain.model.OutboxEvent;
 import com.example.alert_service.domain.model.Severity;
 import com.example.event_contracts.EventEnvelope;
@@ -169,6 +170,11 @@ class ProcessAlertServiceTest {
 
         @Override
         public int deletePublishedBefore(Instant cutoff) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public OutboxBacklog backlog() {
             throw new UnsupportedOperationException();
         }
     }

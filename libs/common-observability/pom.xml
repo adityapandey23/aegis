@@ -15,4 +15,19 @@
 
     <artifactId>common-observability</artifactId>
 
+    <dependencies>
+        <!-- Micrometer Tracing with the OpenTelemetry bridge + OTLP exporter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
+
+        <!-- Kafka observation hooks (optional: only services that use Kafka get them) -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
 </project>

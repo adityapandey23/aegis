@@ -26,6 +26,21 @@
             <artifactId>spring-boot-testcontainers</artifactId>
         </dependency>
 
+        <!--
+            On the classpath these make @SpringBootTest switch off metrics and trace *export*, so tests
+            never push data into the local Prometheus/Jaeger. Use @AutoConfigureTracing /
+            @AutoConfigureMetrics in a test that needs them on.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-micrometer-metrics-test</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-micrometer-tracing-test</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>

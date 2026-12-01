@@ -1,0 +1,21 @@
+# Prometheus for observing Aegis itself (Aegis's own health: throughput, Kafka lag, latency, JVM).
+#
+# Aegis services PUSH metrics over OTLP (enabled with --web.enable-otlp-receiver), so there are no
+# scrape jobs for them. Each service's `service.name` becomes the `job` label and
+# `service.instance.id` becomes `instance`, e.g. {job="alert-processor"}.
+#
+# Keep this separate in spirit from any Prometheus that monitors *business* services and sends alerts
+# into Aegis: Aegis must not page itself through its own ingestion pipeline.
+
+global:
+  scrape_interval: 15s
+
+storage:
+  tsdb:
+    # OTLP pushes from several processes can arrive slightly out of order.
+    out_of_order_time_window: 30m
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

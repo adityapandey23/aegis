@@ -35,6 +35,31 @@ services:
     depends_on:
       - kafka
 
+  # Trace backend for local dev. UI: http://localhost:16686
+  # Services export OTLP over HTTP to :4318 (see libs/common-observability).
+  # In AWS, replace with an ADOT collector exporting to X-Ray.
+  jaeger:
+    image: jaegertracing/jaeger:2.10.0
+    container_name: jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+
+  # Metrics for Aegis itself. UI: http://localhost:9090
+  # Services push OTLP metrics to /api/v1/otlp/v1/metrics (see libs/common-observability).
+  # In AWS, the ADOT collector forwards to Amazon Managed Prometheus instead.
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-otlp-receiver
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
   # One Postgres container per service (database-per-service). Schema is owned by each
   # service via Flyway migrations in src/main/resources/db/migration.
   alert-db:

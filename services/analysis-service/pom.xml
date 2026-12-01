@@ -45,6 +45,12 @@
 
         <dependency>
             <groupId>com.example.aegis</groupId>
+            <artifactId>common-observability</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.example.aegis</groupId>
             <artifactId>event-contracts</artifactId>
             <version>${project.version}</version>
         </dependency>

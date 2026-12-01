@@ -1,5 +1,6 @@
 package com.example.alert_service.application.port.out;
 
+import com.example.alert_service.domain.model.OutboxBacklog;
 import com.example.alert_service.domain.model.OutboxEvent;
 import com.example.event_contracts.EventEnvelope;
 import java.time.Instant;
@@ -16,4 +17,6 @@ public interface OutboxEventRepository {
     void markAsPublished(UUID eventId);
 
     int deletePublishedBefore(Instant cutoff);
+
+    OutboxBacklog backlog();
 }
